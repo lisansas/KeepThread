@@ -7,9 +7,7 @@ import android.os.SystemClock
 import com.aliucord.annotations.AliucordPlugin
 import com.aliucord.entities.Plugin
 import com.aliucord.utils.RxUtils
-import com.aliucord.utils.RxUtils.computationBuffered
 import com.aliucord.utils.RxUtils.subscribe
-import com.aliucord.utils.RxUtils.ui
 import com.aliucord.wrappers.ChannelWrapper.Companion.guildId
 import com.aliucord.wrappers.ChannelWrapper.Companion.id
 import com.aliucord.wrappers.ChannelWrapper.Companion.type
@@ -17,6 +15,7 @@ import com.discord.api.channel.Channel
 import com.discord.stores.StoreStream
 import com.discord.utilities.channel.ChannelSelector
 import com.discord.utilities.rest.RestAPI
+import com.discord.utilities.rx.ObservableExtensionsKt
 import rx.Subscription
 
 @AliucordPlugin(requiresRestart = true)
@@ -99,7 +98,8 @@ class KeepThread : Plugin() {
         }
 
         // Thread not loaded yet: fetch it and add it to the store first
-        RestAPI.Companion!!.api.getChannel(target.threadId).computationBuffered().ui().subscribe(
+        val request = RestAPI.Companion!!.api.getChannel(target.threadId)
+        ObservableExtensionsKt.computationBuffered(request)!!.subscribe(
             RxUtils.createActionSubscriber<Channel>(
                 onNext = { channel ->
                     val selector = ChannelSelector.getInstance()
